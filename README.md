@@ -71,6 +71,8 @@ Bouton « Tester » de Big Boss : l'application répond `ok`.
 - Drest Delivery : Livré / Payé / PAID_RECEIVED → Livrée ; **Annulé → Retour expéditeur** ; En attente ignoré s'il existe un autre colis.
 - Plusieurs colis : un colis **livré** l'emporte ; sinon le plus récent. Double expédition → alerte.
 - Statuts finaux du BO jamais touchés, sauf « retour » → « livrée » quand une double expédition a été livrée. Commande annulée → jamais touchée.
+- **Point relais** (décision du 04/12) : une commande au statut « point relais » (code ou libellé contenant « relais ») passe en **Livrée** quand son colis est livré ; sinon rien (jamais remise en « Livraison en cours »). Sans colis suivi : rien.
+- **Statut changé à la main dans le BO** (ex. point relais → Livraison en cours) : la commande est réévaluée avec ses colis déjà connus (un colis déjà livré la fait passer en Livrée) ; ses colis pas encore livrés ou retournés sont de nouveau suivis.
 - Juste avant chaque changement, le statut est relu dans le BO ; le BO refuse si la commande a bougé (statut attendu).
 
 ## En cas de problème
