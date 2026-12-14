@@ -37,6 +37,8 @@ export default async function Tableau({ searchParams }) {
       aEvaluer: Number((await q1('SELECT count(*) n FROM a_evaluer')).n),
       rattrapage: await reglage('rattrapage_jusqua', ''),
       aRelire: Number((await q1('SELECT count(*) n FROM colis WHERE NOT fini AND suivi_le IS NULL')).n),
+      reprise: await q1("SELECT count(*) FILTER (WHERE etat = 'attente') attente, count(*) FILTER (WHERE etat = 'fait') fait, count(*) FILTER (WHERE etat = 'erreur') erreur FROM reprise"),
+      repriseDerniers: await q("SELECT numero, etat, resultat FROM reprise WHERE etat <> 'attente' ORDER BY traite_le DESC NULLS LAST LIMIT 60"),
     };
   } catch (e) { erreur = e.message; }
   const msg = searchParams?.msg;
@@ -99,6 +101,27 @@ export default async function Tableau({ searchParams }) {
           {!rattrapage && <Action action="rattrapage" valeur="30" cls="principal">Tout synchroniser (rattrapage 30 min)</Action>}
           <Action action="envoi">Envoyer la file maintenant</Action>
         </div>
+      </div>
+
+      <div className="carte">
+        <h2>Reprise de commandes anciennes</h2>
+        <p className="doux">Pour des commandes que l'application ne suit pas (plus de {process.env.JOURS_SUIVI || 45} jours, ou d'avant la migration WordPress) :
+          collez leurs n° (DR-… ou n° WordPress à 7 chiffres, un par ligne ou séparés par des espaces). Chacune est lue dans le BO, ses colis sont relus
+          chez le transporteur, puis elle est décidée comme les autres (3 commandes à chaque synchronisation). Pour les colis créés sur le portail AFEX ou Aramex,
+          déposez d'abord leur export ci-dessous.</p>
+        <form method="post" action="/api/admin" className="actions">
+          <input type="hidden" name="action" value="reprise" />
+          <textarea name="liste" rows={4} style={{ width: '100%', maxWidth: 520 }} placeholder="DR-261030-57781&#10;1979496" />
+          <button className="principal" type="submit">Reprendre ces commandes</button>
+        </form>
+        {(Number(d.reprise?.attente) + Number(d.reprise?.fait) + Number(d.reprise?.erreur)) > 0 && (
+          <>
+            <p className="doux">En attente : <b>{d.reprise.attente}</b> · traitées : {d.reprise.fait} · erreurs : {d.reprise.erreur}</p>
+            <details><summary>Résultats</summary><table><tbody>
+              {d.repriseDerniers.map((r) => <tr key={r.numero}><td><a href={`/commande?n=${encodeURIComponent(r.numero)}`}>{r.numero}</a></td><td className={r.etat === 'erreur' ? 'ko' : ''}>{r.resultat}</td></tr>)}
+            </tbody></table></details>
+          </>
+        )}
       </div>
 
       <div className="carte">

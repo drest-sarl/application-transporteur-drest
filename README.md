@@ -73,6 +73,8 @@ Bouton « Tester » de Big Boss : l'application répond `ok`.
 - Statuts finaux du BO jamais touchés, sauf « retour » → « livrée » quand une double expédition a été livrée. Commande annulée → jamais touchée.
 - **Point relais** (décision du 04/12) : une commande au statut « point relais » (code ou libellé contenant « relais ») passe en **Livrée** quand son colis est livré ; sinon rien (jamais remise en « Livraison en cours »). Sans colis suivi : rien.
 - **Retours après 7 jours** (décision du 04/12) : commande en point relais dont le colis est retourné, et colis Big Boss « Retour Dépôt (4) » (commande en cours ou en point relais) → **Retour expéditeur** quand la commande a plus de 7 jours ; avant, on attend.
+- **Colis d'échange** (décision du 14/12) : pris en compte comme les autres, selon le statut du transporteur (Livré → Livrée, Retour → Retour expéditeur), sauf sur une commande déjà terminée dans le BO. AFEX « … / Récupéré » : décidé par le statut actuel.
+- **Reprise de commandes anciennes** (14/12) : écran d'accueil → coller les n° (DR-… ou WordPress à 7 chiffres) ; 3 commandes par synchronisation, lues dans le BO puis décidées comme les autres.
 - **Statut changé à la main dans le BO** (ex. point relais → Livraison en cours) : la commande est réévaluée avec ses colis déjà connus (un colis déjà livré la fait passer en Livrée) ; ses colis pas encore livrés ou retournés sont de nouveau suivis.
 - Juste avant chaque changement, le statut est relu dans le BO ; le BO refuse si la commande a bougé (statut attendu).
 
